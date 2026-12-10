@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mutaba'ah Yaumiyah 3D - Catatan Amalan Harian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-dark: #115e59;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 44px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 22px 20px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px -5px rgba(15, 118, 110, 0.25);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .header-top h1 {
+      font-size: 1.32rem;
+      font-weight: 700;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .streak-badge, .level-badge, .sound-toggle {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(4px);
+    }
+
+    .level-badge {
+      background: rgba(251, 191, 36, 0.25);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    .sound-toggle {
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .sound-toggle:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.15);
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .date-nav button {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .date-nav button:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .date-display {
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    /* Progress Bar */
+    .progress-wrapper {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .progress-bar-bg {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #34d399;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    /* =========================================
+       JADWAL SHOLAT & HITUNG MUNDUR
+       ========================================= */
+    .prayer-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .prayer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .next-prayer-pill {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .prayer-times-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      .prayer-times-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .prayer-slot {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-size: 0.76rem;
+    }
+
+    .prayer-slot.upcoming {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      font-weight: 700;
+    }
+
+    .prayer-slot span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    /* =========================================
+       PANGGUNG KARAKTER 3D & KUSTOMISASI
+       ========================================= */
+    .character-stage {
+      background: radial-gradient(circle at 25% 45%, #ccfbf1 0%, #f0fdfa 45%, #ffffff 100%);
+      border: 1.5px solid #99f6e4;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(15, 118, 110, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .character-stage.mode-masjid {
+      background: radial-gradient(circle at 25% 45%, #a7f3d0 0%, #ecfdf5 48%, #ffffff 100%);
+      border-color: #34d399;
+    }
+
+    .character-stage.mode-rumah {
+      background: radial-gradient(circle at 25% 45%, #fde68a 0%, #fffbeb 48%, #ffffff 100%);
+      border-color: #fbbf24;
+    }
+
+    .canvas-3d-box {
+      flex-shrink: 0;
+      width: 190px;
+      height: 210px;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      border: 1px solid rgba(15, 118, 110, 0.18);
+    }
+
+    .canvas-3d-box:active {
+      cursor: grabbing;
+    }
+
+    .sky-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      color: #ffffff;
+      pointer-events: none;
+    }
+
+    .drag-hint {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 2px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .character-dialog-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .char-controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .char-name-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .char-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .gender-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .gender-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .gender-btn.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+    }
+
+    .customize-toggle-btn, .udzur-btn {
+      border: 1px solid var(--primary);
+      background: white;
+      color: var(--primary-dark);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .customize-toggle-btn:hover,
+    .customize-toggle-btn.open {
+      background: var(--primary);
+      color: white;
+    }
+
+    .udzur-btn.active {
+      background: #be185d;
+      border-color: #be185d;
+      color: white;
+    }
+
+    .xp-mini-bar {
+      background: #e2e8f0;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-mini-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .xp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: white;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+      transition: all 0.25s ease;
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -9px;
+      top: 28px;
+      width: 14px;
+      height: 14px;
+      background: inherit;
+      border-left: 1.5px solid;
+      border-bottom: 1.5px solid;
+      border-color: inherit;
+      transform: rotate(45deg);
+    }
+
+    .character-stage.mode-masjid .speech-bubble {
+      border-color: #10b981;
+      background: #f0fdf4;
+      color: #065f46;
+    }
+
+    .character-stage.mode-rumah .speech-bubble {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    /* Panel Ubah Penampilan Karakter */
+    .appearance-panel {
+      display: none;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .appearance-panel.show {
+      display: block;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .appearance-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .reset-look-btn {
+      background: #f1f5f9;
+      border: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .character-stage {
+        flex-direction: column;
+        text-align: center;
+      }
+      .speech-bubble::before {
+        display: none;
+      }
+      .char-controls-top {
+        justify-content: center;
+      }
+      .custom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .custom-group label.group-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .option-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.18s;
+    }
+
+    .pill-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      display: inline-block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--primary-dark);
+    }
+
+    /* Sholat 5 Waktu */
+    .sholat-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      transition: 0.2s;
+    }
+
+    .sholat-item.done {
+      border-color: var(--primary);
+      background-color: #f0fdfa;
+    }
+
+    .sholat-item.done-rumah {
+      border-color: var(--accent);
+      background-color: #fffbeb;
+    }
+
+    .sholat-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sholat-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .sholat-name input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .location-toggle {
+      display: flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 4px;
+    }
+
+    .loc-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .loc-btn.active-masjid {
+      background: var(--primary);
+      color: white;
+    }
+
+    .loc-btn.active-rumah {
+      background: var(--accent);
+      color: white;
+    }
+
+    .rawatib-row {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .rawatib-row label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .rawatib-row input {
+      accent-color: var(--primary);
+    }
+
+    /* Tilawah & Khatam Progress */
+    .tilawah-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .khatam-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+    }
+
+    .khatam-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .khatam-bar-bg {
+      height: 8px;
+      background: #ccfbf1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .khatam-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .last-read-input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: white;
+    }
+
+    /* Tasbih Digital */
+    .tasbih-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .tasbih-tap-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .tasbih-reset-btn {
+      background: white;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .counter-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: white;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--primary);
+    }
+
+    .counter-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .counter-val {
+      font-weight: 700;
+      font-size: 1.1rem;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    /* Amalan Sunnah & Kustom */
+    .amalan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .amalan-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      transition: 0.2s;
+    }
+
+    .amalan-item.checked {
+      background: #f0fdfa;
+      border-color: var(--primary);
+    }
+
+    .amalan-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .amalan-left input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .delete-btn:hover {
+      background: #fee2e2;
+    }
+
+    .add-amalan-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .add-amalan-form input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .add-amalan-form button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Weekly Chart */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 120px;
+      padding-top: 20px;
+    }
+
+    .chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .chart-bar-wrap {
+      width: 100%;
+      max-width: 28px;
+      height: 80px;
+      background: #f1f5f9;
+      border-radius: 6px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .chart-bar {
+      width: 100%;
+      background: var(--primary);
+      border-radius: 6px;
+      transition: height 0.3s ease;
+    }
+
+    .chart-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .stat-box strong {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header>
+    <div class="header-top">
+      <h1>🕌 Mutaba'ah Yaumiyah 3D</h1>
+      <div class="header-badges">
+        <button type="button" class="sound-toggle" id="soundToggleBtn" onclick="toggleSound()">🔊 Suara Aktif</button>
+        <div class="level-badge" id="levelBadge">⭐ Lv.1 (0 XP)</div>
+        <div class="streak-badge" id="streakBadge">🔥 0 Hari</div>
+      </div>
+    </div>
+
+    <div class="date-nav">
+      <button onclick="changeDate(-1)" title="Hari Sebelumnya">◀</button>
+      <div class="date-display" id="currentDateText">Hari Ini</div>
+      <button onclick="changeDate(1)" title="Hari Berikutnya">▶</button>
+    </div>
+
+    <div class="progress-wrapper">
+      <div class="progress-info">
+        <span>Target Harian</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Jadwal Sholat & Hitung Mundur -->
+  <section class="prayer-bar">
+    <div class="prayer-top">
+      <strong style="font-size:0.86rem; color:var(--primary-dark);">🕰️ Jadwal Sholat (Cimahi & Sekitarnya)</strong>
+      <div class="next-prayer-pill" id="nextPrayerCountdown">Menghitung waktu...</div>
+    </div>
+    <div class="prayer-times-grid" id="prayerTimesGrid"></div>
+  </section>
+
+  <!-- Panggung Karakter 3D -->
+  <section class="character-stage" id="characterStage">
+    <div class="canvas-3d-box" id="canvas3dContainer" title="Geser untuk memutar karakter 3D">
+      <span class="sky-badge" id="skyBadge">🌅 Langit</span>
+      <span class="drag-hint">↔ Geser 3D</span>
+    </div>
+    <div class="character-dialog-area">
+      <div class="char-controls-top">
+        <span class="char-name-tag" id="charNameTag">📖 Sahabat 3D (Laki-laki)</span>
+        <div class="char-actions-right">
+          <div class="gender-switch">
+            <button type="button" class="gender-btn active" id="btnCowo" onclick="setCharacterGender('cowo')">👦 Laki-laki</button>
+            <button type="button" class="gender-btn" id="btnCewe" onclick="setCharacterGender('cewe')">👧 Perempuan</button>
+          </div>
+          <button type="button" class="udzur-btn" id="udzurBtn" style="display:none;" onclick="toggleUdzurMode()">🌸 Udzur Syar'i</button>
+          <button type="button" class="customize-toggle-btn" id="customizeBtn" onclick="toggleAppearancePanel()">🎨 Ubah Tampilan</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="xp-meta">
+          <span id="xpRankText">Pemula Istiqomah</span>
+          <span id="xpProgressText">0 / 100 XP</span>
+        </div>
+        <div class="xp-mini-bar">
+          <div class="xp-mini-fill" id="xpMiniBar"></div>
+        </div>
+      </div>
+
+      <div class="speech-bubble" id="speechBubble">
+        Assalamu'alaikum! Yuk catat sholat 5 waktu, tilawah Al-Qur'an, dan amalan sunnah hari ini. Jangan lupa berjamaah di masjid ya!
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Ubah Penampilan Karakter 3D -->
+  <section class="appearance-panel" id="appearancePanel">
+    <div class="appearance-header">
+      <span>🎨 Kustomisasi Penampilan Karakter 3D</span>
+      <button type="button" class="reset-look-btn" onclick="resetAppearance()">↺ Reset Default</button>
+    </div>
+
+    <div class="custom-grid">
+      <div class="custom-group">
+        <label class="group-label">Gaya Busana</label>
+        <div class="option-pills" id="outfitStylePills"></div>
+      </div>
+
+      <div class="custom-group">
+        <label class="group-label">Warna Kulit</label>
+        <div class="option-pills" id="skinColorPills"></div>
+      </div>
+
+      <div class="custom-group">
+        <label class="group-label">Warna Baju / Hijab</label>
+        <div class="option-pills" id="outfitColorPills"></div>
+      </div>
+
+      <div class="custom-group">
+        <label class="group-label">Warna Aksen & Peci</label>
+        <div class="option-pills" id="accentColorPills"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sholat Wajib 5 Waktu -->
+  <section class="card">
+    <div class="card-title">
+      <span>Sholat Wajib 5 Waktu</span>
+      <small id="masjidCounter" style="font-weight:600; color:var(--primary);">0/5 di Masjid</small>
+    </div>
+    <div id="sholatContainer"></div>
+  </section>
+
+  <!-- Tilawah, Khatam 30 Juz, Tasbih & Amalan Sunnah -->
+  <section class="card">
+    <div class="card-title">
+      <span>Tilawah, Dzikir & Amalan Sunnah</span>
+    </div>
+
+    <div class="tilawah-box">
+      <div>
+        <strong>📖 Tilawah Al-Qur'an</strong>
+        <div style="font-size:0.8rem; color:var(--muted);">Jumlah halaman hari ini</div>
+      </div>
+      <div class="counter-controls">
+        <button class="counter-btn" onclick="updateTilawah(-1)">-</button>
+        <span class="counter-val" id="tilawahCount">0</span>
+        <button class="counter-btn" onclick="updateTilawah(1)">+</button>
+      </div>
+    </div>
+
+    <!-- Progres Khatam 30 Juz (604 Halaman) -->
+    <div class="khatam-box">
+      <div class="khatam-top">
+        <span id="khatamLabel">🎯 Progres Khatam (604 Hal): 0 / 604 (0%)</span>
+      </div>
+      <div class="khatam-bar-bg">
+        <div class="khatam-bar-fill" id="khatamBar"></div>
+      </div>
+      <input type="text" class="last-read-input" id="lastReadInput" placeholder="Catatan terakhir baca (misal: QS. Al-Kahfi ayat 45)..." onchange="updateLastRead(this.value)" />
+    </div>
+
+    <!-- Tasbih Dzikir Digital -->
+    <div class="tasbih-box">
+      <div>
+        <strong>📿 Tasbih Dzikir Harian</strong>
+        <div style="font-size:0.78rem; color:#92400e;">Target putaran dzikir / istighfar (33 & 100)</div>
+      </div>
+      <div class="counter-controls">
+        <span class="counter-val" id="tasbihCount" style="color:#b45309;">0</span>
+        <button type="button" class="tasbih-tap-btn" onclick="tapTasbih()">+ Dzikir</button>
+        <button type="button" class="tasbih-reset-btn" onclick="resetTasbih()">Reset</button>
+      </div>
+    </div>
+
+    <div class="amalan-list" id="amalanContainer"></div>
+
+    <form class="add-amalan-form" onsubmit="addCustomAmalan(event)">
+      <input type="text" id="newAmalanInput" placeholder="Tambah amalan (misal: Sedekah Subuh)..." required />
+      <button type="submit">+ Tambah</button>
+    </form>
+  </section>
+
+  <!-- Statistik 7 Hari Terakhir -->
+  <section class="card">
+    <div class="card-title">
+      <span>Statistik 7 Hari Terakhir</span>
+    </div>
+    <div class="chart-grid" id="weeklyChart"></div>
+    <div class="summary-stats">
+      <div class="stat-box">
+        <span>Sholat Wajib</span>
+        <strong id="statSholat">0/5</strong>
+      </div>
+      <div class="stat-box">
+        <span>Di Masjid</span>
+        <strong id="statMasjid">0/5</strong>
+      </div>
+      <div class="stat-box">
+        <span>Amalan Sunnah</span>
+        <strong id="statSunnah">0</strong>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const SHOLAT_LIST = [
+    { id: 'subuh', name: 'Subuh', time: '04:32', qabliyah: true, badiyah: false },
+    { id: 'dzuhur', name: 'Dzuhur', time: '11:52', qabliyah: true, badiyah: true },
+    { id: 'ashar', name: 'Ashar', time: '15:18', qabliyah: false, badiyah: false },
+    { id: 'maghrib', name: 'Maghrib', time: '18:04', qabliyah: false, badiyah: true },
+    { id: 'isya', name: 'Isya', time: '19:19', qabliyah: false, badiyah: true }
+  ];
+
+  const DEFAULT_AMALAN = [
+    { id: 'dhuha', name: 'Sholat Dhuha' },
+    { id: 'tahajud', name: 'Sholat Tahajud / Witir' },
+    { id: 'dzikir_pagi', name: 'Dzikir Pagi & Petang' },
+    { id: 'sedekah', name: 'Sedekah Harian' },
+    { id: 'istighfar', name: 'Istighfar 100x' }
+  ];
+
+  const SKIN_OPTIONS = [
+    { id: 'cerah', label: 'Cerah', hex: '#fad2b4', num: 0xfad2b4 },
+    { id: 'sawo', label: 'Sawo Matang', hex: '#d49a6a', num: 0xd49a6a },
+    { id: 'gelap', label: 'Gelap Hangat', hex: '#8d5524', num: 0x8d5524 }
+  ];
+
+  const OUTFIT_COLORS = [
+    { id: 'teal', label: 'Hijau Zamrud', hex: '#0f766e', sleeveHex: '#0d9488', num: 0x0f766e, sleeveNum: 0x0d9488 },
+    { id: 'navy', label: 'Biru Navy', hex: '#1e3a8a', sleeveHex: '#2563eb', num: 0x1e3a8a, sleeveNum: 0x2563eb },
+    { id: 'maroon', label: 'Maroon', hex: '#881337', sleeveHex: '#be123c', num: 0x881337, sleeveNum: 0xbe123c },
+    { id: 'olive', label: 'Zaitun', hex: '#3f6212', sleeveHex: '#4d7c0f', num: 0x3f6212, sleeveNum: 0x4d7c0f },
+    { id: 'slate', label: 'Abu Gelap', hex: '#1e293b', sleeveHex: '#334155', num: 0x1e293b, sleeveNum: 0x334155 }
+  ];
+
+  const ACCENT_COLORS = [
+    { id: 'gold', label: 'Emas', hex: '#fbbf24', num: 0xfbbf24 },
+    { id: 'silver', label: 'Perak', hex: '#e2e8f0', num: 0xe2e8f0 },
+    { id: 'emerald', label: 'Hijau Terang', hex: '#34d399', num: 0x34d399 },
+    { id: 'white', label: 'Putih', hex: '#ffffff', num: 0xffffff }
+  ];
+
+  const DEFAULT_APPEARANCE = {
+    outfitStyle: 'standar',
+    skinId: 'cerah',
+    outfitColorId: 'teal',
+    accentId: 'gold'
+  };
+
+  let selectedDate = new Date();
+  let soundEnabled = JSON.parse(localStorage.getItem('mutabaah_sound') ?? 'true');
+  let charGender = localStorage.getItem('mutabaah_char_gender') || 'cowo';
+  let udzurMode = JSON.parse(localStorage.getItem('mutabaah_udzur_mode') ?? 'false');
+  let charAppearance = JSON.parse(localStorage.getItem('mutabaah_char_appearance') || 'null') || { ...DEFAULT_APPEARANCE };
+  let charMood = 'neutral';
+  let isSpeaking = false;
+  let celebrateUntil = 0;
+  let speakTimer = null;
+
+  // =========================================================
+  // ENGINE KARAKTER 3D (THREE.JS) + LANGIT WAKTU DINAMIS
+  // =========================================================
+  let scene, camera, renderer, characterRoot, headGroup, mouthMesh;
+  let leftArmGroup, rightArmGroup, rightForearmGroup, rightHandGroup;
+  let rightFingerJoints = [];
+  let userRotationY = 0;
+  let isDragging = false;
+  let prevMouseX = 0;
+
+  function getTimeOfDaySky() {
+    const hour = new Date().getHours();
+    if (hour >= 4 && hour < 6) {
+      return { label: '🌄 Fajar / Subuh', bg: 0xfde68a, fog: 0xfef3c7, light: 0xffedd5 };
+    } else if (hour >= 6 && hour < 15) {
+      return { label: '☀️ Siang Cerah', bg: 0xbae6fd, fog: 0xe0f2fe, light: 0xffffff };
+    } else if (hour >= 15 && hour < 18) {
+      return { label: '🌇 Senja / Ashar', bg: 0xfed7aa, fog: 0xffedd5, light: 0xfdba74 };
+    } else {
+      return { label: '🌙 Malam / Isya', bg: 0x1e293b, fog: 0x0f172a, light: 0x93c5fd };
+    }
+  }
+
+  function applyDynamicSky() {
+    if (!scene) return;
+    const sky = getTimeOfDaySky();
+    scene.background = new THREE.Color(sky.bg);
+    const badge = document.getElementById('skyBadge');
+    if (badge) badge.textContent = sky.label;
+  }
+
+  function init3DScene() {
+    const container = document.getElementById('canvas3dContainer');
+    const width = container.clientWidth || 190;
+    const height = container.clientHeight || 210;
+
+    scene = new THREE.Scene();
+    applyDynamicSky();
+
+    camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+    camera.position.set(0, 1.32, 3.65);
+    camera.lookAt(0, 1.15, 0);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    dirLight.position.set(2.5, 4.5, 3.5);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight(0x99f6e4, 0.45);
+    fillLight.position.set(-3, 2, -2);
+    scene.add(fillLight);
+
+    // Lantai panggung kecil 3D
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 1.05, 0.08, 32),
+      new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5 })
+    );
+    floor.position.y = 0.02;
+    scene.add(floor);
+
+    container.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      prevMouseX = e.clientX;
+    });
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const deltaX = e.clientX - prevMouseX;
+      userRotationY += deltaX * 0.015;
+      prevMouseX = e.clientX;
+    });
+
+    buildCharacter3D(charGender);
+    animate3D();
+  }
+
+  function createDetailedHand3D(skinMat, isLeftHand) {
+    const handRoot = new THREE.Group();
+
+    const palmGeo = new THREE.BoxGeometry(0.14, 0.15, 0.055);
+    const palm = new THREE.Mesh(palmGeo, skinMat);
+    palm.position.set(0, -0.06, 0);
+    handRoot.add(palm);
+
+    const wristGeo = new THREE.CylinderGeometry(0.052, 0.058, 0.05, 12);
+    const wrist = new THREE.Mesh(wristGeo, skinMat);
+    wrist.position.set(0, 0.02, 0);
+    handRoot.add(wrist);
+
+    const fingerSpecs = [
+      { name: 'index',  x: isLeftHand ?  0.052 : -0.052, len: 0.105, rad: 0.015 },
+      { name: 'middle', x: isLeftHand ?  0.018 : -0.018, len: 0.118, rad: 0.016 },
+      { name: 'ring',   x: isLeftHand ? -0.018 :  0.018, len: 0.108, rad: 0.015 },
+      { name: 'pinky',  x: isLeftHand ? -0.052 :  0.052, len: 0.085, rad: 0.013 }
+    ];
+
+    const fingerJoints = [];
+
+    fingerSpecs.forEach((spec, idx) => {
+      const knucklePivot = new THREE.Group();
+      knucklePivot.position.set(spec.x, -0.13, 0);
+
+      const seg1Len = spec.len * 0.55;
+      const seg1 = new THREE.Mesh(
+        new THREE.CylinderGeometry(spec.rad * 0.92, spec.rad, seg1Len, 10),
+        skinMat
+      );
+      seg1.position.y = -seg1Len / 2;
+      knucklePivot.add(seg1);
+
+      const midPivot = new THREE.Group();
+      midPivot.position.y = -seg1Len;
+
+      const seg2Len = spec.len * 0.45;
+      const seg2 = new THREE.Mesh(
+        new THREE.CylinderGeometry(spec.rad * 0.78, spec.rad * 0.9, seg2Len, 10),
+        skinMat
+      );
+      seg2.position.y = -seg2Len / 2;
+      midPivot.add(seg2);
+
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(spec.rad * 0.78, 8, 8), skinMat);
+      tip.position.y = -seg2Len;
+      midPivot.add(tip);
+
+      knucklePivot.add(midPivot);
+      handRoot.add(knucklePivot);
+
+      fingerJoints.push({ knuckle: knucklePivot, mid: midPivot, index: idx });
+    });
+
+    const thumbPivot = new THREE.Group();
+    thumbPivot.position.set(isLeftHand ? 0.075 : -0.075, -0.055, 0.018);
+    thumbPivot.rotation.z = isLeftHand ? -0.55 : 0.55;
+    thumbPivot.rotation.x = 0.35;
+
+    const thumbSeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.052, 10), skinMat);
+    thumbSeg1.position.y = -0.026;
+    thumbPivot.add(thumbSeg1);
+
+    const thumbTipPivot = new THREE.Group();
+    thumbTipPivot.position.y = -0.052;
+    const thumbSeg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.017, 0.042, 10), skinMat);
+    thumbSeg2.position.y = -0.021;
+    const thumbTip = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), skinMat);
+    thumbTip.position.y = -0.042;
+    thumbTipPivot.add(thumbSeg2);
+    thumbTipPivot.add(thumbTip);
+    thumbPivot.add(thumbTipPivot);
+
+    handRoot.add(thumbPivot);
+
+    return { handRoot, fingerJoints, thumbPivot, thumbTipPivot };
+  }
+
+  function buildCharacter3D(gender) {
+    if (characterRoot) {
+      scene.remove(characterRoot);
+    }
+
+    characterRoot = new THREE.Group();
+    rightFingerJoints = [];
+
+    const skinOpt = SKIN_OPTIONS.find(s => s.id === charAppearance.skinId) || SKIN_OPTIONS[0];
+    const outfitOpt = OUTFIT_COLORS.find(o => o.id === charAppearance.outfitColorId) || OUTFIT_COLORS[0];
+    const accentOpt = ACCENT_COLORS.find(a => a.id === charAppearance.accentId) || ACCENT_COLORS[0];
+    const isJubah = charAppearance.outfitStyle === 'jubah';
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: skinOpt.num, roughness: 0.55 });
+    const bajuMat = new THREE.MeshStandardMaterial({ color: outfitOpt.num, roughness: 0.65 });
+    const sleeveMat = new THREE.MeshStandardMaterial({ color: outfitOpt.sleeveNum, roughness: 0.6 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: accentOpt.num, metalness: 0.45, roughness: 0.3 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.65, roughness: 0.25 });
+    const quranCoverMat = new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: 0.4 });
+    const pageMat = new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.7 });
+
+    const torsoHeight = isJubah ? 1.18 : 0.92;
+    const torsoY = isJubah ? 0.58 : 0.72;
+    const torsoGeo = new THREE.CylinderGeometry(0.32, isJubah ? 0.48 : 0.42, torsoHeight, 24);
+    const torso = new THREE.Mesh(torsoGeo, bajuMat);
+    torso.position.y = torsoY;
+    characterRoot.add(torso);
+
+    if (isJubah) {
+      const placket = new THREE.Mesh(new THREE.BoxGeometry(0.055, torsoHeight * 0.75, 0.02), accentMat);
+      placket.position.set(0, torsoY + 0.04, 0.38);
+      placket.rotation.x = 0.12;
+      characterRoot.add(placket);
+    }
+
+    headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.48, 0);
+
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 28, 28), skinMat);
+    headGroup.add(headMesh);
+
+    const eyeWhiteGeo = new THREE.SphereGeometry(0.052, 16, 16);
+    const pupilGeo = new THREE.SphereGeometry(0.032, 14, 14);
+
+    [-0.11, 0.11].forEach((xPos) => {
+      const eyeWhite = new THREE.Mesh(eyeWhiteGeo, whiteMat);
+      eyeWhite.position.set(xPos, 0.03, 0.285);
+      eyeWhite.scale.set(1, 1.15, 0.6);
+      headGroup.add(eyeWhite);
+
+      const pupil = new THREE.Mesh(pupilGeo, darkMat);
+      pupil.position.set(xPos, 0.03, 0.308);
+      headGroup.add(pupil);
+
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.02), darkMat);
+      brow.position.set(xPos, 0.105, 0.295);
+      headGroup.add(brow);
+    });
+
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.065, 12), skinMat);
+    nose.position.set(0, -0.02, 0.325);
+    nose.rotation.x = 0.35;
+    headGroup.add(nose);
+
+    const mouthMat = new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.4 });
+    mouthMesh = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 16), mouthMat);
+    mouthMesh.position.set(0, -0.115, 0.295);
+    mouthMesh.scale.set(1.35, 0.32, 0.45);
+    headGroup.add(mouthMesh);
+
+    if (gender === 'cowo') {
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.22, 0.1, 20), whiteMat);
+      collar.position.set(0, 1.16, 0.02);
+      characterRoot.add(collar);
+
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.328, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        darkMat
+      );
+      hair.rotation.x = -0.25;
+      headGroup.add(hair);
+
+      const peciMat = isJubah ? bajuMat : darkMat;
+      const peci = new THREE.Mesh(new THREE.CylinderGeometry(0.285, 0.31, 0.21, 24), peciMat);
+      peci.position.set(0, 0.23, -0.01);
+      peci.rotation.x = -0.12;
+      headGroup.add(peci);
+
+      const peciTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.312, 0.314, 0.024, 24), accentMat);
+      peciTrim.position.set(0, 0.145, -0.01);
+      peciTrim.rotation.x = -0.12;
+      headGroup.add(peciTrim);
+    } else {
+      const hijabMat = isJubah ? sleeveMat : bajuMat;
+      const innerMat = isJubah ? whiteMat : new THREE.MeshStandardMaterial({ color: 0x99f6e4, roughness: 0.6 });
+
+      const hijabHead = new THREE.Mesh(new THREE.SphereGeometry(0.355, 28, 28), hijabMat);
+      hijabHead.position.set(0, 0.02, -0.035);
+      headGroup.add(hijabHead);
+
+      const innerCiput = new THREE.Mesh(new THREE.TorusGeometry(0.295, 0.032, 14, 28), innerMat);
+      innerCiput.position.set(0, 0.01, 0.11);
+      headGroup.add(innerCiput);
+
+      const hijabDrape = new THREE.Mesh(new THREE.ConeGeometry(0.49, isJubah ? 1.15 : 0.95, 24), hijabMat);
+      hijabDrape.position.set(0, isJubah ? 0.85 : 0.95, -0.02);
+      characterRoot.add(hijabDrape);
+
+      const bros = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 14), accentMat);
+      bros.position.set(0, -0.31, 0.24);
+      headGroup.add(bros);
+    }
+
+    characterRoot.add(headGroup);
+
+    // Tangan Kiri Memegang Mushaf Al-Qur'an 3D
+    leftArmGroup = new THREE.Group();
+    leftArmGroup.position.set(0.38, 1.08, 0.04);
+
+    const leftUpperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.42, 16), sleeveMat);
+    leftUpperArm.position.set(0.06, -0.18, 0.08);
+    leftUpperArm.rotation.z = 0.25;
+    leftUpperArm.rotation.x = -0.38;
+    leftArmGroup.add(leftUpperArm);
+
+    const leftForearm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.38, 16), sleeveMat);
+    leftForearm.position.set(-0.06, -0.34, 0.28);
+    leftForearm.rotation.x = -1.25;
+    leftForearm.rotation.z = -0.45;
+    leftArmGroup.add(leftForearm);
+
+    const leftHandObj = createDetailedHand3D(skinMat, true);
+    leftHandObj.handRoot.position.set(-0.18, -0.35, 0.43);
+    leftHandObj.handRoot.rotation.set(-1.35, 0.35, -0.65);
+    leftHandObj.fingerJoints.forEach((fj) => {
+      fj.knuckle.rotation.x = 0.85;
+      fj.mid.rotation.x = 0.75;
+    });
+    leftHandObj.thumbPivot.rotation.x = 0.9;
+    leftArmGroup.add(leftHandObj.handRoot);
+
+    const quranGroup = new THREE.Group();
+    quranGroup.position.set(-0.24, -0.26, 0.45);
+    quranGroup.rotation.set(-0.42, -0.35, 0.18);
+
+    const coverBack = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.44, 0.014), quranCoverMat);
+    coverBack.position.z = -0.025;
+    quranGroup.add(coverBack);
+
+    const coverFront = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.44, 0.014), quranCoverMat);
+    coverFront.position.z = 0.025;
+    quranGroup.add(coverFront);
+
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.44, 0.064), quranCoverMat);
+    spine.position.x = 0.165;
+    quranGroup.add(spine);
+
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.415, 0.042), pageMat);
+    pages.position.x = -0.005;
+    quranGroup.add(pages);
+
+    const goldFrame = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.35, 0.004), goldMat);
+    goldFrame.position.z = 0.033;
+    quranGroup.add(goldFrame);
+
+    const innerCover = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.32, 0.005), quranCoverMat);
+    innerCover.position.z = 0.034;
+    quranGroup.add(innerCover);
+
+    const goldMedallion = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), goldMat);
+    goldMedallion.scale.set(0.85, 1.1, 0.2);
+    goldMedallion.position.z = 0.037;
+    quranGroup.add(goldMedallion);
+
+    leftArmGroup.add(quranGroup);
+    characterRoot.add(leftArmGroup);
+
+    // Tangan Kanan Melakukan Animasi Gestur Saat Berbicara
+    rightArmGroup = new THREE.Group();
+    rightArmGroup.position.set(-0.38, 1.08, 0.04);
+
+    const rightUpperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.40, 16), sleeveMat);
+    rightUpperArm.position.set(-0.06, -0.18, 0.04);
+    rightUpperArm.rotation.z = -0.22;
+    rightArmGroup.add(rightUpperArm);
+
+    rightForearmGroup = new THREE.Group();
+    rightForearmGroup.position.set(-0.11, -0.35, 0.06);
+
+    const rightForearmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.062, 0.36, 16), sleeveMat);
+    rightForearmMesh.position.set(0, -0.16, 0.08);
+    rightForearmMesh.rotation.x = -0.45;
+    rightForearmGroup.add(rightForearmMesh);
+
+    const rightHandObj = createDetailedHand3D(skinMat, false);
+    rightHandGroup = rightHandObj.handRoot;
+    rightHandGroup.position.set(0, -0.32, 0.16);
+    rightHandGroup.rotation.set(-0.4, 0.2, 0.1);
+    rightFingerJoints = rightHandObj.fingerJoints;
+
+    rightForearmGroup.add(rightHandGroup);
+    rightArmGroup.add(rightForearmGroup);
+    characterRoot.add(rightArmGroup);
+
+    scene.add(characterRoot);
+  }
+
+  function animate3D() {
+    requestAnimationFrame(animate3D);
+    const t = performance.now() * 0.001;
+    const isCelebrating = performance.now() < celebrateUntil;
+
+    if (characterRoot) {
+      // Selebrasi melompat gembira jika target 100% tercapai
+      if (isCelebrating) {
+        characterRoot.position.y = Math.abs(Math.sin(t * 7)) * 0.12;
+        characterRoot.rotation.y = userRotationY + Math.sin(t * 5) * 0.35;
+      } else {
+        characterRoot.position.y = Math.sin(t * 2.2) * 0.025;
+        characterRoot.rotation.y = userRotationY + Math.sin(t * 1.1) * 0.06;
+      }
+
+      if (headGroup) {
+        headGroup.rotation.z = Math.sin(t * 1.5) * 0.03;
+        headGroup.rotation.x = isSpeaking ? Math.sin(t * 9) * 0.045 : 0.02;
+      }
+
+      if (mouthMesh) {
+        if (isSpeaking) {
+          const openAmt = 0.35 + Math.abs(Math.sin(t * 15)) * 0.85;
+          mouthMesh.scale.set(1.25, openAmt, 0.55);
+        } else {
+          mouthMesh.scale.set(1.35, 0.32, 0.45);
+        }
+      }
+
+      if (leftArmGroup) {
+        leftArmGroup.rotation.x = isCelebrating ? -0.25 + Math.sin(t * 9) * 0.12 : Math.sin(t * 2.2) * 0.02;
+      }
+
+      if (rightArmGroup && rightForearmGroup && rightHandGroup) {
+        if (isSpeaking || isCelebrating) {
+          if (charMood === 'masjid' || isCelebrating) {
+            rightArmGroup.rotation.x = -0.75 + Math.sin(t * 8) * 0.22;
+            rightArmGroup.rotation.z = -0.32 + Math.cos(t * 6.5) * 0.14;
+            rightForearmGroup.rotation.x = -0.9 + Math.sin(t * 9.5) * 0.24;
+            rightHandGroup.rotation.z = Math.sin(t * 11) * 0.28;
+            rightHandGroup.rotation.y = 0.4 + Math.cos(t * 7) * 0.2;
+
+            rightFingerJoints.forEach((fj) => {
+              const wave = Math.sin(t * 11 - fj.index * 0.65);
+              fj.knuckle.rotation.x = 0.22 + wave * 0.28;
+              fj.mid.rotation.x = 0.18 + wave * 0.25;
+            });
+          } else if (charMood === 'rumah') {
+            rightArmGroup.rotation.x = -0.58 + Math.sin(t * 6) * 0.12;
+            rightArmGroup.rotation.z = -0.15;
+            rightForearmGroup.rotation.x = -0.95 + Math.sin(t * 8) * 0.16;
+            rightHandGroup.rotation.z = Math.sin(t * 9) * 0.22;
+            rightHandGroup.rotation.y = 0.15;
+
+            rightFingerJoints.forEach((fj) => {
+              if (fj.index === 0) {
+                fj.knuckle.rotation.x = -0.1 + Math.sin(t * 8) * 0.12;
+                fj.mid.rotation.x = 0.05;
+              } else {
+                fj.knuckle.rotation.x = 1.15;
+                fj.mid.rotation.x = 1.05;
+              }
+            });
+          } else {
+            rightArmGroup.rotation.x = -0.5 + Math.sin(t * 6.5) * 0.15;
+            rightForearmGroup.rotation.x = -0.75 + Math.cos(t * 7.5) * 0.18;
+            rightHandGroup.rotation.z = Math.sin(t * 8) * 0.2;
+
+            rightFingerJoints.forEach((fj) => {
+              const wave = Math.sin(t * 9 - fj.index * 0.5);
+              fj.knuckle.rotation.x = 0.3 + wave * 0.22;
+              fj.mid.rotation.x = 0.25 + wave * 0.2;
+            });
+          }
+        } else {
+          rightArmGroup.rotation.x += (0 - rightArmGroup.rotation.x) * 0.1;
+          rightArmGroup.rotation.z += (0 - rightArmGroup.rotation.z) * 0.1;
+          rightForearmGroup.rotation.x += (0 - rightForearmGroup.rotation.x) * 0.1;
+          rightHandGroup.rotation.z += (0.1 - rightHandGroup.rotation.z) * 0.1;
+          rightHandGroup.rotation.y += (0.2 - rightHandGroup.rotation.y) * 0.1;
+
+          rightFingerJoints.forEach((fj) => {
+            const targetCurl = 0.32 + fj.index * 0.08;
+            fj.knuckle.rotation.x += (targetCurl - fj.knuckle.rotation.x) * 0.12;
+            fj.mid.rotation.x += (targetCurl * 0.9 - fj.mid.rotation.x) * 0.12;
+          });
+        }
+      }
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  // =========================================================
+  // JADWAL SHOLAT & HITUNG MUNDUR
+  // =========================================================
+  function renderPrayerSchedule() {
+    const grid = document.getElementById('prayerTimesGrid');
+    const countdownEl = document.getElementById('nextPrayerCountdown');
+    if (!grid || !countdownEl) return;
+
+    const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+    let nextIndex = SHOLAT_LIST.findIndex(p => {
+      const [h, m] = p.time.split(':').map(Number);
+      return (h * 60 + m) > nowMinutes;
+    });
+
+    if (nextIndex === -1) nextIndex = 0; // Besok Subuh
+
+    const nextPrayer = SHOLAT_LIST[nextIndex];
+    const [nh, nm] = nextPrayer.time.split(':').map(Number);
+    let diffMins = (nh * 60 + nm) - nowMinutes;
+    if (diffMins < 0) diffMins += 24 * 60;
+
+    const hrs = Math.floor(diffMins / 60);
+    const mins = diffMins % 60;
+    countdownEl.textContent = `Menuju ${nextPrayer.name} (${nextPrayer.time}) • ${hrs > 0 ? hrs + 'j ' : ''}${mins}m lagi`;
+
+    grid.innerHTML = SHOLAT_LIST.map((p, idx) => `
+      <div class="prayer-slot ${idx === nextIndex ? 'upcoming' : ''}">
+        <span>${p.name}</span>
+        <strong>${p.time}</strong>
+      </div>
+    `).join('');
+  }
+
+  // =========================================================
+  // KUSTOMISASI PENAMPILAN & MODE UDZUR SYAR'I
+  // =========================================================
+  function toggleAppearancePanel() {
+    const panel = document.getElementById('appearancePanel');
+    const btn = document.getElementById('customizeBtn');
+    const isOpen = panel.classList.toggle('show');
+    btn.classList.toggle('open', isOpen);
+    if (isOpen) renderAppearanceControls();
+  }
+
+  function saveAppearance() {
+    localStorage.setItem('mutabaah_char_appearance', JSON.stringify(charAppearance));
+    buildCharacter3D(charGender);
+    renderAppearanceControls();
+  }
+
+  function setOutfitStyle(style) {
+    charAppearance.outfitStyle = style;
+    saveAppearance();
+    triggerCharacterSpeech(
+      `Gaya busana diubah menjadi ${style === 'jubah' ? (charGender === 'cowo' ? 'Jubah Panjang' : 'Gamis Modern') : (charGender === 'cowo' ? 'Baju Koko' : "Hijab Syar'i")}!`,
+      'neutral',
+      2800
+    );
+  }
+
+  function setSkinColor(skinId) {
+    charAppearance.skinId = skinId;
+    saveAppearance();
+  }
+
+  function setOutfitColor(colorId) {
+    charAppearance.outfitColorId = colorId;
+    saveAppearance();
+  }
+
+  function setAccentColor(accentId) {
+    charAppearance.accentId = accentId;
+    saveAppearance();
+  }
+
+  function resetAppearance() {
+    charAppearance = { ...DEFAULT_APPEARANCE };
+    saveAppearance();
+    triggerCharacterSpeech('Penampilan karakter dikembalikan ke pengaturan awal!', 'neutral', 2600);
+  }
+
+  function toggleUdzurMode() {
+    udzurMode = !udzurMode;
+    localStorage.setItem('mutabaah_udzur_mode', JSON.stringify(udzurMode));
+    render();
+    const msg = udzurMode
+      ? "Mode Udzur Syar'i aktif 🌸. Streak tetap terjaga, yuk perbanyak dzikir, sedekah, dan menyimak murottal!"
+      : "Mode Udzur Syar'i dinonaktifkan. Semangat kembali menunaikan sholat 5 waktu ya Ukhti!";
+    triggerCharacterSpeech(msg, 'neutral', 4200);
+    speakIndonesian(msg);
+  }
+
+  function renderAppearanceControls() {
+    const stylePills = document.getElementById('outfitStylePills');
+    const styleLabel1 = charGender === 'cowo' ? 'Baju Koko' : "Hijab Syar'i";
+    const styleLabel2 = charGender === 'cowo' ? 'Jubah Panjang' : 'Gamis Modern';
+    stylePills.innerHTML = `
+      <button type="button" class="pill-btn ${charAppearance.outfitStyle === 'standar' ? 'active' : ''}" onclick="setOutfitStyle('standar')">${styleLabel1}</button>
+      <button type="button" class="pill-btn ${charAppearance.outfitStyle === 'jubah' ? 'active' : ''}" onclick="setOutfitStyle('jubah')">${styleLabel2}</button>
+    `;
+
+    const skinPills = document.getElementById('skinColorPills');
+    skinPills.innerHTML = SKIN_OPTIONS.map(s => `
+      <button type="button" class="pill-btn ${charAppearance.skinId === s.id ? 'active' : ''}" onclick="setSkinColor('${s.id}')">
+        <span class="swatch-dot" style="background:${s.hex};"></span>${s.label}
+      </button>
+    `).join('');
+
+    const outfitPills = document.getElementById('outfitColorPills');
+    outfitPills.innerHTML = OUTFIT_COLORS.map(o => `
+      <button type="button" class="pill-btn ${charAppearance.outfitColorId === o.id ? 'active' : ''}" onclick="setOutfitColor('${o.id}')">
+        <span class="swatch-dot" style="background:${o.hex};"></span>${o.label}
+      </button>
+    `).join('');
+
+    const accentPills = document.getElementById('accentColorPills');
+    accentPills.innerHTML = ACCENT_COLORS.map(a => `
+      <button type="button" class="pill-btn ${charAppearance.accentId === a.id ? 'active' : ''}" onclick="setAccentColor('${a.id}')">
+        <span class="swatch-dot" style="background:${a.hex};"></span>${a.label}
+      </button>
+    `).join('');
+  }
+
+  function updateCharacterStageUI() {
+    const stage = document.getElementById('characterStage');
+    const nameTag = document.getElementById('charNameTag');
+    const btnCowo = document.getElementById('btnCowo');
+    const btnCewe = document.getElementById('btnCewe');
+    const udzurBtn = document.getElementById('udzurBtn');
+
+    if (charGender === 'cowo') {
+      nameTag.textContent = "📖 Sahabat 3D (Laki-laki)";
+      btnCowo.classList.add('active');
+      btnCewe.classList.remove('active');
+      udzurBtn.style.display = 'none';
+    } else {
+      nameTag.textContent = udzurMode ? "🌸 Sahabat 3D (Mode Udzur)" : "📖 Sahabat 3D (Perempuan)";
+      btnCewe.classList.add('active');
+      btnCowo.classList.remove('active');
+      udzurBtn.style.display = 'inline-block';
+      udzurBtn.classList.toggle('active', udzurMode);
+      udzurBtn.textContent = udzurMode ? '🌸 Udzur Aktif' : "🌸 Udzur Syar'i";
+    }
+
+    stage.classList.remove('mode-masjid', 'mode-rumah');
+    if (charMood === 'masjid') stage.classList.add('mode-masjid');
+    if (charMood === 'rumah') stage.classList.add('mode-rumah');
+  }
+
+  function setCharacterGender(gender) {
+    charGender = gender;
+    if (gender === 'cowo') udzurMode = false;
+    localStorage.setItem('mutabaah_char_gender', gender);
+    localStorage.setItem('mutabaah_udzur_mode', JSON.stringify(udzurMode));
+    buildCharacter3D(gender);
+    updateCharacterStageUI();
+    renderAppearanceControls();
+
+    const sapaan = gender === 'cowo'
+      ? "Assalamu'alaikum Akhi! Semangat sholat berjamaah di masjid dan tilawah Al-Qur'annya ya!"
+      : "Assalamu'alaikum Ukhti! Semangat menjaga sholat 5 waktu dan tilawah Al-Qur'annya ya!";
+    triggerCharacterSpeech(sapaan, 'neutral', 3600);
+    speakIndonesian(sapaan);
+  }
+
+  function triggerCharacterSpeech(text, mood, fallbackDurationMs = 4200) {
+    const bubble = document.getElementById('speechBubble');
+    charMood = mood;
+    updateCharacterStageUI();
+    bubble.textContent = text;
+    isSpeaking = true;
+
+    clearTimeout(speakTimer);
+    speakTimer = setTimeout(() => {
+      isSpeaking = false;
+    }, fallbackDurationMs);
+  }
+
+  // ==========================================
+  // SOUNDBOARD ENGINE (Web Audio API + TTS)
+  // ==========================================
+  let audioCtx = null;
+
+  function getAudioContext() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function playNotes(notes) {
+    if (!soundEnabled) return;
+    try {
+      const ctx = getAudioContext();
+      let now = ctx.currentTime;
+
+      notes.forEach(({ freq, duration, delay, type = 'triangle', gainVal = 0.25 }) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + delay);
+
+        gain.gain.setValueAtTime(0.001, now + delay);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now + delay);
+        osc.stop(now + delay + duration + 0.02);
+      });
+    } catch (e) {
+      console.warn('Audio tidak didukung:', e);
+    }
+  }
+
+  function speakIndonesian(text) {
+    if (!soundEnabled || !('speechSynthesis' in window)) return;
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'id-ID';
+    utterance.rate = 1.05;
+    utterance.pitch = charGender === 'cewe' ? 1.25 : 0.95;
+
+    utterance.onstart = () => { isSpeaking = true; };
+    utterance.onend = () => { isSpeaking = false; };
+    utterance.onerror = () => { isSpeaking = false; };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function playMasjidSoundboard(sholatName) {
+    playNotes([
+      { freq: 523.25, duration: 0.16, delay: 0.00, type: 'triangle', gainVal: 0.28 },
+      { freq: 659.25, duration: 0.16, delay: 0.12, type: 'triangle', gainVal: 0.28 },
+      { freq: 783.99, duration: 0.18, delay: 0.24, type: 'triangle', gainVal: 0.30 },
+      { freq: 1046.50, duration: 0.45, delay: 0.36, type: 'sine', gainVal: 0.35 }
+    ]);
+
+    const pesan = `MasyaAllah, alhamdulillah sholat ${sholatName} berjamaah di masjid! Semoga istiqomah.`;
+    triggerCharacterSpeech(`🕌 ${pesan}`, 'masjid', 4800);
+    setTimeout(() => speakIndonesian(pesan), 300);
+  }
+
+  function playHarusMasjidSoundboard(sholatName) {
+    playNotes([
+      { freq: 329.63, duration: 0.22, delay: 0.00, type: 'sine', gainVal: 0.25 },
+      { freq: 261.63, duration: 0.28, delay: 0.20, type: 'sine', gainVal: 0.25 },
+      { freq: 293.66, duration: 0.35, delay: 0.44, type: 'triangle', gainVal: 0.22 }
+    ]);
+
+    const pesan = `Harus sholat ${sholatName} di masjid ya! Besok usahakan berjamaah di masjid.`;
+    triggerCharacterSpeech(`📢 ${pesan}`, 'rumah', 4800);
+    setTimeout(() => speakIndonesian(pesan), 320);
+  }
+
+  function playTilawahSoundboard(pagesCount) {
+    playNotes([
+      { freq: 587.33, duration: 0.14, delay: 0.00, type: 'sine', gainVal: 0.24 },
+      { freq: 739.99, duration: 0.14, delay: 0.11, type: 'sine', gainVal: 0.24 },
+      { freq: 880.00, duration: 0.32, delay: 0.22, type: 'triangle', gainVal: 0.28 }
+    ]);
+
+    const pesan = `Alhamdulillah, tilawah Al-Qur'an hari ini bertambah menjadi ${pagesCount} halaman. Semoga menjadi syafaat!`;
+    triggerCharacterSpeech(`📖 ${pesan}`, 'masjid', 4500);
+    setTimeout(() => speakIndonesian(pesan), 2800);
+  }
+
+  function playAmalanSunnahSoundboard(amalanName) {
+    playNotes([
+      { freq: 659.25, duration: 0.13, delay: 0.00, type: 'triangle', gainVal: 0.24 },
+      { freq: 783.99, duration: 0.14, delay: 0.10, type: 'triangle', gainVal: 0.25 },
+      { freq: 987.77, duration: 0.30, delay: 0.20, type: 'sine', gainVal: 0.28 }
+    ]);
+
+    const pesan = `Barakallah fiik! Amalan ${amalanName} telah ditunaikan. Terus jaga keistiqomahan!`;
+    triggerCharacterSpeech(`🌟 ${pesan}`, 'masjid', 4500);
+    setTimeout(() => speakIndonesian(pesan), 260);
+  }
+
+  function playTasbihMilestoneSoundboard(count) {
+    playNotes([
+      { freq: 523.25, duration: 0.12, delay: 0, type: 'sine', gainVal: 0.25 },
+      { freq: 783.99, duration: 0.14, delay: 0.1, type: 'sine', gainVal: 0.25 },
+      { freq: 1046.50, duration: 0.32, delay: 0.2, type: 'triangle', gainVal: 0.28 }
+    ]);
+    const pesan = `MasyaAllah, dzikir sudah mencapai ${count} hitungan!`;
+    triggerCharacterSpeech(`📿 ${pesan}`, 'masjid', 3800);
+    setTimeout(() => speakIndonesian(pesan), 220);
+  }
+
+  function playFullTargetCelebration() {
+    celebrateUntil = performance.now() + 4500;
+    playNotes([
+      { freq: 523.25, duration: 0.14, delay: 0.00, type: 'triangle', gainVal: 0.3 },
+      { freq: 659.25, duration: 0.14, delay: 0.12, type: 'triangle', gainVal: 0.3 },
+      { freq: 783.99, duration: 0.14, delay: 0.24, type: 'triangle', gainVal: 0.3 },
+      { freq: 1046.50, duration: 0.5, delay: 0.36, type: 'sine', gainVal: 0.36 }
+    ]);
+    const pesan = "Luar biasa! Target amalan harian sudah tercapai 100%! Semoga Allah menerima seluruh amal kebaikannya.";
+    triggerCharacterSpeech(`🏆 ${pesan}`, 'masjid', 5200);
+    setTimeout(() => speakIndonesian(pesan), 350);
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem('mutabaah_sound', JSON.stringify(soundEnabled));
+    updateSoundBtnUI();
+    if (soundEnabled) {
+      playNotes([{ freq: 659.25, duration: 0.15, delay: 0, type: 'sine', gainVal: 0.2 }]);
+    } else {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      isSpeaking = false;
+    }
+  }
+
+  function updateSoundBtnUI() {
+    const btn = document.getElementById('soundToggleBtn');
+    btn.textContent = soundEnabled ? '🔊 Suara Aktif' : '🔇 Bisu';
+  }
+
+  // ==========================================
+  // DATA, XP & LOGIKA APLIKASI
+  // ==========================================
+  function formatDateKey(date) {
+    return date.toISOString().split('T')[0];
+  }
+
+  function formatReadableDate(date) {
+    const todayKey = formatDateKey(new Date());
+    const targetKey = formatDateKey(date);
+    const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+    const formatted = date.toLocaleDateString('id-ID', options);
+    return targetKey === todayKey ? `Hari Ini • ${formatted}` : formatted;
+  }
+
+  function getCustomAmalanList() {
+    const saved = localStorage.getItem('mutabaah_custom_list');
+    return saved ? JSON.parse(saved) : DEFAULT_AMALAN;
+  }
+
+  function saveCustomAmalanList(list) {
+    localStorage.setItem('mutabaah_custom_list', JSON.stringify(list));
+  }
+
+  function getDayData(dateKey) {
+    const allData = JSON.parse(localStorage.getItem('mutabaah_records') || '{}');
+    if (!allData[dateKey]) {
+      const sholatInit = {};
+      SHOLAT_LIST.forEach(s => {
+        sholatInit[s.id] = { done: false, location: 'masjid', qabliyah: false, badiyah: false };
+      });
+      allData[dateKey] = {
+        sholat: sholatInit,
+        tilawah: 0,
+        tasbih: 0,
+        amalan: {}
+      };
+    }
+    return allData[dateKey];
+  }
+
+  function saveDayData(dateKey, data, prevScore = 0) {
+    const allData = JSON.parse(localStorage.getItem('mutabaah_records') || '{}');
+    allData[dateKey] = data;
+    localStorage.setItem('mutabaah_records', JSON.stringify(allData));
+    render();
+
+    const newScore = calculateDayScore(data, getCustomAmalanList());
+    if (prevScore < 100 && newScore === 100) {
+      playFullTargetCelebration();
+    }
+  }
+
+  function getTotalKhatamPages() {
+    const allData = JSON.parse(localStorage.getItem('mutabaah_records') || '{}');
+    return Object.values(allData).reduce((sum, d) => sum + (d.tilawah || 0), 0);
+  }
+
+  function getTotalXP() {
+    const allData = JSON.parse(localStorage.getItem('mutabaah_records') || '{}');
+    let xp = 0;
+    Object.values(allData).forEach(d => {
+      if (d.sholat) {
+        Object.values(d.sholat).forEach(s => {
+          if (s.done) xp += (s.location === 'masjid' ? 25 : 15);
+          if (s.qabliyah) xp += 5;
+          if (s.badiyah) xp += 5;
+        });
+      }
+      xp += (d.tilawah || 0) * 10;
+      xp += Math.floor((d.tasbih || 0) / 33) * 5;
+      if (d.amalan) {
+        Object.values(d.amalan).forEach(val => {
+          if (val) xp += 10;
+        });
+      }
+    });
+    return xp;
+  }
+
+  function getRankTitle(level) {
+    if (level >= 15) return 'Penjaga Masjid & Qur’an';
+    if (level >= 10) return 'Pejuang Istiqomah';
+    if (level >= 5) return 'Hamba Taat';
+    return 'Pemula Istiqomah';
+  }
+
+  function changeDate(days) {
+    selectedDate.setDate(selectedDate.getDate() + days);
+    render();
+  }
+
+  function toggleSholatDone(id) {
+    const key = formatDateKey(selectedDate);
+    const data = getDayData(key);
+    const prevScore = calculateDayScore(data, getCustomAmalanList());
+    const sholatObj = SHOLAT_LIST.find(s => s.id === id);
+
+    data.sholat[id].done = !data.sholat[id].done;
+    saveDayData(key, data, prevScore);
+
+    if (data.sholat[id].done) {
+      if (data.sholat[id].location === 'masjid') {
+        playMasjidSoundboard(sholatObj.name);
+      } else {
+        playHarusMasjidSoundboard(sholatObj.name);
+      }
+    }
+  }
+
+  function setSholatLocation(id, loc) {
+    const key = formatDateKey(selectedDate);
+    const data = getDayData(key);
+    const prevScore = calculateDayScore(data, getCustomAmalanList());
+    const sholatObj = SHOLAT_LIST.find(s => s.id === id);
+
+    data.sholat[id].location = loc;
+    data.sholat[id].done = true;
+    saveDayData(key, data, prevScore);
+
+    if (loc === 'masjid') {
+      playMasjidSoundboard(sholatObj.name);
+    } else {
+      playHarusMasjidSoundboard(sholatObj.name);
+    }
+  }
+
+  function toggleRawatib(id, type) {
+    const key = formatDateKey(selectedDate);
+    const data = getDayData(key);
+    const prevScore = calculateDayScore(data, getCustomAmalanList());
+    const sholatObj = SHOLAT_LIST.find(s => s.id === id);
+    data.sholat[id][type] = !data.sholat[id][type];
+    saveDayData(key, data, prevScore);
+
+    if (data.sholat[id][type]) {
+      const label = type === 'qabliyah' ? `Sunnah Qabliyah ${sholatObj.name}` : `Sunnah Ba'diyah ${sholatObj.name}`;
+      playAmalanSunnahSoundboard(label);
+    }
+  }
+
+  function updateTilawah(delta) {
+    const key = formatDateKey(selectedDate);
+    const data = getDayData(key);
+    const prevScore = calculateDayScore(data, getCustomAmalanList());
+    const prev = data.tilawah || 0;
+    data.tilawah = Math.max(0, prev + delta);
+    saveDayData(key, data, prevScore);
+
+    if (data.tilawah > prev) {
+      playTilawahSoundboard(data.tilawah);
+    }
+  }
+
+  function updateLastRead(val) {
+    localStorage.setItem('mutabaah_last_read', val);
+  }
+
+  function tapTasbih() {
+    const key = formatDateKey(selectedDate);
+    const data = getDayData(key);
+    data.tasbih = (data.tasbih || 0) + 1;
+    saveDayData(key, data, calculateDayScore(data, getCustomAmalanList()));
+
+    playNotes([{ freq: 620, duration: 0.06, delay: 0, type: 'sine', gainVal: 0.14 }]);
+    if (data.tasbih % 33 === 0) {
+      playTasbihMilestoneSoundboard(data.tasbih);
+    }
+  }
+
+  function resetTasbih() {
+    const key = formatDateKey(selectedDate);
+    const data = getDayData(key);
+    data.tasbih = 0;
+    saveDayData(key, data, calculateDayScore(data, getCustomAmalanList()));
+  }
+
+  function toggleAmalan(id) {
+    const key = formatDateKey(selectedDate);
+    const data = getDayData(key);
+    const prevScore = calculateDayScore(data, getCustomAmalanList());
+    const amalanList = getCustomAmalanList();
+    const amalanObj = amalanList.find(a => a.id === id);
+
+    data.amalan[id] = !data.amalan[id];
+    saveDayData(key, data, prevScore);
+
+    if (data.amalan[id] && amalanObj) {
+      playAmalanSunnahSoundboard(amalanObj.name);
+    }
+  }
+
+  function addCustomAmalan(e) {
+    e.preventDefault();
+    const input = document.getElementById('newAmalanInput');
+    const name = input.value.trim();
+    if (!name) return;
+
+    const list = getCustomAmalanList();
+    list.push({ id: 'custom_' + Date.now(), name });
+    saveCustomAmalanList(list);
+    input.value = '';
+    render();
+  }
+
+  function deleteAmalan(id) {
+    const list = getCustomAmalanList().filter(item => item.id !== id);
+    saveCustomAmalanList(list);
+    render();
+  }
+
+  function calculateDayScore(data, amalanList) {
+    if (charGender === 'cewe' && udzurMode) {
+      const totalPoints = amalanList.length + 1;
+      let earned = 0;
+      amalanList.forEach(a => { if (data.amalan[a.id]) earned += 1; });
+      if ((data.tasbih || 0) >= 33 || (data.tilawah || 0) > 0) earned += 1;
+      return Math.round((earned / totalPoints) * 100);
+    }
+
+    let totalPoints = 5 + amalanList.length + 1;
+    let earned = 0;
+
+    SHOLAT_LIST.forEach(s => {
+      if (data.sholat[s.id]?.done) earned += 1;
+    });
+
+    amalanList.forEach(a => {
+      if (data.amalan[a.id]) earned += 1;
+    });
+
+    if (data.tilawah > 0) earned += 1;
+
+    return Math.round((earned / totalPoints) * 100);
+  }
+
+  function calculateStreak() {
+    let streak = 0;
+    let checkDate = new Date();
+    while (true) {
+      const key = formatDateKey(checkDate);
+      const data = getDayData(key);
+      const hasActivity = SHOLAT_LIST.some(s => data.sholat[s.id]?.done)
+        || Object.values(data.amalan || {}).some(Boolean)
+        || (data.tilawah || 0) > 0
+        || (data.tasbih || 0) > 0;
+      const allSholatDone = SHOLAT_LIST.every(s => data.sholat[s.id]?.done);
+
+      if (allSholatDone || (charGender === 'cewe' && udzurMode && hasActivity)) {
+        streak++;
+        checkDate.setDate(checkDate.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function render() {
+    updateSoundBtnUI();
+    updateCharacterStageUI();
+    renderPrayerSchedule();
+    applyDynamicSky();
+
+    const key = formatDateKey(selectedDate);
+    const data = getDayData(key);
+    const amalanList = getCustomAmalanList();
+
+    document.getElementById('currentDateText').textContent = formatReadableDate(selectedDate);
+    document.getElementById('streakBadge').textContent = `🔥 ${calculateStreak()} Hari`;
+
+    // XP & Level
+    const totalXP = getTotalXP();
+    const level = Math.floor(totalXP / 100) + 1;
+    const xpInLevel = totalXP % 100;
+    document.getElementById('levelBadge').textContent = `⭐ Lv.${level} (${totalXP} XP)`;
+    document.getElementById('xpRankText').textContent = getRankTitle(level);
+    document.getElementById('xpProgressText').textContent = `${xpInLevel} / 100 XP ke Lv.${level + 1}`;
+    document.getElementById('xpMiniBar').style.width = `${xpInLevel}%`;
+
+    // Render Sholat
+    const sholatContainer = document.getElementById('sholatContainer');
+    sholatContainer.innerHTML = '';
+    let doneCount = 0;
+    let masjidCount = 0;
+
+    SHOLAT_LIST.forEach(s => {
+      const state = data.sholat[s.id];
+      if (state.done) {
+        doneCount++;
+        if (state.location === 'masjid') masjidCount++;
+      }
+
+      const itemClass = state.done
+        ? (state.location === 'masjid' ? 'done' : 'done-rumah')
+        : '';
+
+      const div = document.createElement('div');
+      div.className = `sholat-item ${itemClass}`;
+      div.innerHTML = `
+        <div class="sholat-main">
+          <label class="sholat-name">
+            <input type="checkbox" ${state.done ? 'checked' : ''} onchange="toggleSholatDone('${s.id}')">
+            <span>${s.name} <small style="color:var(--muted); font-weight:500;">(${s.time})</small></span>
+          </label>
+          <div class="location-toggle">
+            <button type="button" class="loc-btn ${state.done && state.location === 'masjid' ? 'active-masjid' : ''}"
+              onclick="setSholatLocation('${s.id}', 'masjid')">🕌 Masjid</button>
+            <button type="button" class="loc-btn ${state.done && state.location === 'rumah' ? 'active-rumah' : ''}"
+              onclick="setSholatLocation('${s.id}', 'rumah')">🏠 Rumah</button>
+          </div>
+        </div>
+        ${(s.qabliyah || s.badiyah) ? `
+          <div class="rawatib-row">
+            ${s.qabliyah ? `<label><input type="checkbox" ${state.qabliyah ? 'checked' : ''} onchange="toggleRawatib('${s.id}', 'qabliyah')"> Sunnah Qabliyah</label>` : ''}
+            ${s.badiyah ? `<label><input type="checkbox" ${state.badiyah ? 'checked' : ''} onchange="toggleRawatib('${s.id}', 'badiyah')"> Sunnah Ba'diyah</label>` : ''}
+          </div>
+        ` : ''}
+      `;
+      sholatContainer.appendChild(div);
+    });
+
+    document.getElementById('masjidCounter').textContent = `${masjidCount}/5 di Masjid`;
+    document.getElementById('tilawahCount').textContent = data.tilawah || 0;
+    document.getElementById('tasbihCount').textContent = data.tasbih || 0;
+
+    // Khatam 30 Juz (604 halaman)
+    const khatamPages = Math.min(604, getTotalKhatamPages());
+    const khatamPct = Math.round((khatamPages / 604) * 100);
+    document.getElementById('khatamLabel').textContent = `🎯 Progres Khatam (604 Hal): ${khatamPages} / 604 (${khatamPct}%)`;
+    document.getElementById('khatamBar').style.width = `${khatamPct}%`;
+    document.getElementById('lastReadInput').value = localStorage.getItem('mutabaah_last_read') || '';
+
+    // Render Amalan Sunnah
+    const amalanContainer = document.getElementById('amalanContainer');
+    amalanContainer.innerHTML = '';
+    let sunnahDone = 0;
+
+    amalanList.forEach(item => {
+      const checked = !!data.amalan[item.id];
+      if (checked) sunnahDone++;
+
+      const div = document.createElement('div');
+      div.className = `amalan-item ${checked ? 'checked' : ''}`;
+      div.innerHTML = `
+        <label class="amalan-left">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleAmalan('${item.id}')">
+          <span>${item.name}</span>
+        </label>
+        <button type="button" class="delete-btn" onclick="deleteAmalan('${item.id}')" title="Hapus">✕</button>
+      `;
+      amalanContainer.appendChild(div);
+    });
+
+    // Update Progress & Stats
+    const score = calculateDayScore(data, amalanList);
+    document.getElementById('progressPercent').textContent = `${score}%`;
+    document.getElementById('progressBar').style.width = `${score}%`;
+
+    document.getElementById('statSholat').textContent = `${doneCount}/5`;
+    document.getElementById('statMasjid').textContent = `${masjidCount}/5`;
+    document.getElementById('statSunnah').textContent = `${sunnahDone}/${amalanList.length}`;
+
+    // Render 7-Day Chart
+    const chartEl = document.getElementById('weeklyChart');
+    chartEl.innerHTML = '';
+    const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(selectedDate);
+      d.setDate(d.getDate() - i);
+      const dKey = formatDateKey(d);
+      const dData = getDayData(dKey);
+      const dScore = calculateDayScore(dData, amalanList);
+
+      const col = document.createElement('div');
+      col.className = 'chart-col';
+      col.innerHTML = `
+        <div class="chart-bar-wrap" title="${dScore}%">
+          <div class="chart-bar" style="height: ${dScore}%;"></div>
+        </div>
+        <span class="chart-label">${dayNames[d.getDay()]}</span>
+      `;
+      chartEl.appendChild(col);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    init3DScene();
+    renderAppearanceControls();
+    render();
+    setInterval(() => {
+      renderPrayerSchedule();
+      applyDynamicSky();
+    }, 30000);
+  });
+</script>
+</body>
+</html>
